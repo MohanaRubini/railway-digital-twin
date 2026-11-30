@@ -15,12 +15,12 @@ class DecideGateActionTests(unittest.TestCase):
 
     def test_closes_at_exact_safety_threshold(self) -> None:
         config = CrossingConfig(
-            gate_closing_seconds=10,
-            safety_margin_seconds=2,
-            fixed_trigger_distance_m=500,
+            gate_closing_seconds=0.5,
+            safety_margin_seconds=0.5,
+            fixed_trigger_distance_m=0.65,
         )
 
-        decision = decide_gate_action(120, 36, config)
+        decision = decide_gate_action(0.1, 0.36, config)
 
         self.assertTrue(decision.close_gate)
 
@@ -46,6 +46,12 @@ class DecideGateActionTests(unittest.TestCase):
     def test_rejects_invalid_configuration(self) -> None:
         with self.assertRaises(ValueError):
             CrossingConfig(fixed_trigger_distance_m=0)
+
+    def test_non_finite_speed_uses_fixed_distance_fallback(self) -> None:
+        decision = decide_gate_action(500, float("nan"))
+
+        self.assertTrue(decision.close_gate)
+        self.assertEqual(decision.mode, "fixed-fallback")
 
 
 if __name__ == "__main__":

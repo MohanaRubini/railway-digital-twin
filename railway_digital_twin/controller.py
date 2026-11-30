@@ -35,6 +35,12 @@ class GateDecision:
     reason: str
 
 
+def _compare_eta_to_threshold(eta_seconds: float, threshold_seconds: float) -> int:
+    if math.isclose(eta_seconds, threshold_seconds, rel_tol=1e-12, abs_tol=1e-12):
+        return 0
+    return -1 if eta_seconds < threshold_seconds else 1
+
+
 def decide_gate_action(
     distance_m: float,
     speed_kmh: float | None,
@@ -65,7 +71,7 @@ def decide_gate_action(
 
     eta_seconds = distance_m / (speed_kmh / 3.6)
     required_seconds = config.gate_closing_seconds + config.safety_margin_seconds
-    close_gate = eta_seconds <= required_seconds
+    close_gate = _compare_eta_to_threshold(eta_seconds, required_seconds) <= 0
     return GateDecision(
         close_gate=close_gate,
         mode="dynamic",

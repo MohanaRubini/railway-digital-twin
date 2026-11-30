@@ -1,2 +1,4 @@
 __pycache__/
 *.py[cod]
+.pio/
+hardware/esp32/secrets.h
